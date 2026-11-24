@@ -14,7 +14,12 @@ const Menu = () => {
     const fetchMenuItems = async () => {
       try {
         const data = await getMenuItems();
-        setMenuItems(data);
+
+        const availableItems = data
+          .filter((item) => item.isAvailable)
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+
+        setMenuItems(availableItems);
       } catch (error) {
         console.error("Error fetching menu:", error);
         setError("Unable to load the menu. Please try again later.");
@@ -51,21 +56,32 @@ const Menu = () => {
       <div className="container">
         <h2 className="text-center mb-4">Our Menu</h2>
 
-        {categories.map((category) => {
-          const items = menuItems.filter((item) => item.category === category);
+        {menuItems.length === 0 ? (
+          <p className="text-center text-muted">
+            {" "}
+            Our menu is currently being updated. Please check back soon.
+          </p>
+        ) : (
+          categories.map((category) => {
+            const items = menuItems.filter(
+              (item) => item.category === category,
+            );
 
-          return (
-            <div key={category}>
-              <h3 className="mb-4 mt-5">{category}</h3>
+            if (items.length === 0) return null;
 
-              <div className="row">
-                {items.map((item) => (
-                  <MenuCard key={item.id} item={item} />
-                ))}
+            return (
+              <div key={category}>
+                <h3 className="mb-4 mt-5">{category}</h3>
+
+                <div className="row">
+                  {items.map((item) => (
+                    <MenuCard key={item.id} item={item} />
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </section>
   );

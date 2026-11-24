@@ -14,6 +14,24 @@ const adapter = new PrismaPg({
 
 const prisma = new PrismaClient({ adapter });
 
+const parseBoolean = (value: unknown): boolean | undefined | null => {
+  if (value === undefined) return undefined;
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+
+  return null;
+};
+
+const parseSortOrder = (value: unknown): number | undefined | null => {
+  if (value === undefined) return undefined;
+
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < 0) return null;
+
+  return parsed;
+};
+
 export const getMenuItems = async (_req: Request, res: Response) => {
   try {
     const menuItems = await prisma.menuItem.findMany({
@@ -36,7 +54,16 @@ export const createMenuItem = async (req: Request, res: Response) => {
   > | null = null;
 
   try {
-    const { name, description, price, alt, category } = req.body;
+    const {
+      name,
+      description,
+      price,
+      alt,
+      category,
+      isAvailable,
+      isFeatured,
+      sortOrder,
+    } = req.body;
 
     if (
       !name?.trim() ||
@@ -58,6 +85,20 @@ export const createMenuItem = async (req: Request, res: Response) => {
       });
     }
 
+    const availableValue = parseBoolean(isAvailable);
+    const featuredValue = parseBoolean(isFeatured);
+    const sortOrderValue = parseSortOrder(sortOrder);
+
+    if (
+      availableValue === null ||
+      featuredValue === null ||
+      sortOrderValue === null
+    ) {
+      return res.status(400).json({
+        message: "Invalid menu field values.",
+      });
+    }
+
     if (!req.file) {
       return res.status(400).json({
         message: "Please select an image or video for this menu item.",
@@ -76,6 +117,9 @@ export const createMenuItem = async (req: Request, res: Response) => {
         mediaType: uploadedMedia.resourceType === "video" ? "VIDEO" : "IMAGE",
         alt: alt.trim(),
         category: category.trim(),
+        isAvailable: availableValue ?? true,
+        isFeatured: featuredValue ?? false,
+        sortOrder: sortOrderValue ?? 0,
       },
     });
 
@@ -125,7 +169,30 @@ export const updateMenuItem = async (req: Request, res: Response) => {
       });
     }
 
-    const { name, description, price, alt, category } = req.body;
+    const {
+      name,
+      description,
+      price,
+      alt,
+      category,
+      isAvailable,
+      isFeatured,
+      sortOrder,
+    } = req.body;
+
+    const availableValue = parseBoolean(isAvailable);
+    const featuredValue = parseBoolean(isFeatured);
+    const sortOrderValue = parseSortOrder(sortOrder);
+
+    if (
+      availableValue === null ||
+      featuredValue === null ||
+      sortOrderValue === null
+    ) {
+      return res.status(400).json({
+        message: "Invalid menu field values.",
+      });
+    }
 
     const data: {
       name?: string;
@@ -136,6 +203,9 @@ export const updateMenuItem = async (req: Request, res: Response) => {
       mediaUrl?: string;
       mediaPublicId?: string;
       mediaType?: "IMAGE" | "VIDEO";
+      isAvailable?: boolean;
+      isFeatured?: boolean;
+      sortOrder?: number;
     } = {};
 
     if (name !== undefined) data.name = name.trim();
@@ -153,6 +223,18 @@ export const updateMenuItem = async (req: Request, res: Response) => {
       }
 
       data.price = numericPrice;
+    }
+
+    if (availableValue !== undefined) {
+      data.isAvailable = availableValue;
+    }
+
+    if (featuredValue !== undefined) {
+      data.isFeatured = featuredValue;
+    }
+
+    if (sortOrderValue !== undefined) {
+      data.sortOrder = sortOrderValue;
     }
 
     // Upload replacement media only when a new file was selected.

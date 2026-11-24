@@ -12,15 +12,32 @@ const MenuCard = ({ item }: MenuCardProps) => {
           {/* Front */}
           <div className="menu-card-front">
             <div className="menu-card-image-wrapper">
-              <img
-                src={item.image}
-                className="menu-card-image"
-                alt={item.alt}
-              />
+              {item.mediaType === "VIDEO" ? (
+                <video
+                  src={item.mediaUrl}
+                  className="menu-card-image"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img
+                  src={item.mediaUrl}
+                  className="menu-card-image"
+                  alt={item.alt}
+                />
+              )}
 
               <span className="menu-card-price">
                 ₦{item.price.toLocaleString()}
               </span>
+
+              {item.isFeatured && (
+                <span className="badge bg-warning text-dark position-absolute top-0 start-0 m-2 ">
+                  Featured
+                </span>
+              )}
             </div>
 
             <div className="menu-card-content">

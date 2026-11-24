@@ -1,4 +1,4 @@
-import type { MenuItem } from "../types/menu";
+import type { MenuItem, createMenuItem, updateMenuItem } from "../types/menu";
 
 const API_URL = "/api";
 
@@ -57,16 +57,25 @@ export async function getMenuItems(): Promise<MenuItem[]> {
   return response.json();
 }
 
-export type CreateMenuItem = Omit<MenuItem, "id" | "createdAt">;
+export async function createMenuItem(menuItem: createMenuItem) {
+  const formData = new FormData();
 
-export async function createMenuItem(menuItem: CreateMenuItem) {
+  formData.append("name", menuItem.name);
+  formData.append("description", menuItem.description);
+  formData.append("price", String(menuItem.price));
+  formData.append("alt", menuItem.alt);
+  formData.append("category", menuItem.category);
+  formData.append("isAvailable", String(menuItem.isAvailable ?? true));
+  formData.append("isFeatured", String(menuItem.isFeatured ?? false));
+  formData.append("sortOrder", String(menuItem.sortOrder ?? 0));
+
+  if (menuItem.media) {
+    formData.append("media", menuItem.media);
+  }
   const response = await fetch(`${API_URL}/menu`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     credentials: "include",
-    body: JSON.stringify(menuItem),
+    body: formData,
   });
 
   if (!response.ok) {
@@ -76,17 +85,22 @@ export async function createMenuItem(menuItem: CreateMenuItem) {
   return response.json();
 }
 
-export async function updateMenuItem(
-  id: number,
-  menuItem: Partial<CreateMenuItem>,
-) {
+export async function updateMenuItem(id: number, menuItem: updateMenuItem) {
+  const formData = new FormData();
+
+  Object.entries(menuItem).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && key !== "media") {
+      formData.append(key, String(value));
+    }
+  });
+
+  if (menuItem.media) {
+    formData.append("media", menuItem.media);
+  }
   const response = await fetch(`${API_URL}/menu/${id}`, {
     method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
     credentials: "include",
-    body: JSON.stringify(menuItem),
+    body: formData,
   });
 
   if (!response.ok) {

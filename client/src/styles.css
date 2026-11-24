@@ -32,7 +32,7 @@ body {
   background-image: url("/Grapewine.png");
   background-size: cover;
   background-position: center;
-  height: 100vh;
+  height: 100dvh;
   background-repeat: no-repeat;
   overflow: hidden;
   object-position: top;
@@ -466,6 +466,7 @@ body {
 
 .newsletter-section {
   background: linear-gradient(135deg, var(--wine-dark), var(--wine));
+  background-image: url("/DiningHall.png");
 
   border-top: 1px solid rgba(191, 193, 195, 0.15);
   border-bottom: 1px solid rgba(191, 193, 195, 0.15);
@@ -556,7 +557,7 @@ footer a:hover {
 /* Hero */
 
 .about-hero {
-  min-height: 32vh;
+  min-height: 32dvh;
   display: flex;
   align-items: center;
 
