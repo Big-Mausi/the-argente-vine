@@ -6,6 +6,7 @@ import {
   getEmployeeById,
   updateEmployee,
   deactivateEmployee,
+  reactivateEmployee,
 } from "../services/employee.service.js";
 
 /**
@@ -188,6 +189,29 @@ export async function removeEmployee(req: Request, res: Response) {
 
     return res.status(500).json({
       message: "Unable to deactivate employee.",
+    });
+  }
+}
+
+/** Reactivate employee */
+
+export async function restoreEmployee(req: Request, res: Response) {
+  try {
+    const id = Number(req.params.id);
+
+    if (Number.isNaN(id)) {
+      return res.status(400).json({
+        message: "Invalid employee ID.",
+      });
+    }
+
+    const employee = await reactivateEmployee(id);
+    return res.status(200).json(employee);
+  } catch (error) {
+    console.error("Error reactivating employee:", error);
+
+    return res.status(500).json({
+      message: "Unable to reactivate employee.",
     });
   }
 }

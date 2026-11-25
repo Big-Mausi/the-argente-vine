@@ -6,6 +6,7 @@ import {
   getEmployee,
   editEmployee,
   removeEmployee,
+  restoreEmployee,
 } from "../controllers/employee.controller.js";
 
 import { requireAuth } from "../middleware/auth.middleware.js";
@@ -21,6 +22,8 @@ router.get("/", requireAuth, getAllEmployees);
 router.get("/:id", requireAuth, getEmployee);
 
 router.patch("/:id", requireAuth, editEmployee);
+
+router.patch("/:id/reactivate", requireAuth, restoreEmployee);
 
 router.patch("/:id/deactivate", requireAuth, removeEmployee);
 

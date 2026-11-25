@@ -69,3 +69,10 @@ export async function deactivateEmployee(id: number) {
     },
   });
 }
+
+export async function reactivateEmployee(id: number) {
+  return prisma.employee.update({
+    where: { id },
+    data: { isActive: true },
+  });
+}
