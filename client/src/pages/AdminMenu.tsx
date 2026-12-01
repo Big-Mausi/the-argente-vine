@@ -5,24 +5,28 @@ import {
   deleteMenuItem,
   getMenuItems,
   updateMenuItem,
-  type CreateMenuItem,
 } from "../services/api";
+import type { createMenuItem as CreateMenuItem } from "../types/menu";
 import type { MenuCategory, MenuItem } from "../types/menu";
 
 const emptyForm: CreateMenuItem = {
   name: "",
   description: "",
   price: 0,
-  image: "",
   alt: "",
   category: "Starters",
+  isAvailable: true,
+  isFeatured: false,
+  sortOrder: 0,
 };
 
 const AdminMenu = () => {
   const navigate = useNavigate();
+
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [formData, setFormData] = useState<CreateMenuItem>(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [currentMediaUrl, setCurrentMediaUrl] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -74,9 +78,21 @@ const AdminMenu = () => {
     });
   };
 
+  const handleMediaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setFormData((previous) => ({
+      ...previous,
+      media: file,
+    }));
+  };
+
   const resetForm = () => {
     setFormData(emptyForm);
     setEditingId(null);
+    setCurrentMediaUrl("");
     setError("");
   };
 
@@ -115,14 +131,17 @@ const AdminMenu = () => {
 
   const handleEdit = (item: MenuItem) => {
     setEditingId(item.id);
+    setCurrentMediaUrl(item.mediaUrl);
 
     setFormData({
       name: item.name,
       description: item.description,
       price: item.price,
-      image: item.image,
       alt: item.alt,
       category: item.category,
+      isAvailable: item.isAvailable,
+      isFeatured: item.isFeatured,
+      sortOrder: item.sortOrder,
     });
 
     setSuccess("");
@@ -168,7 +187,6 @@ const AdminMenu = () => {
         </div>
 
         {success && <div className="alert alert-success">{success}</div>}
-
         {error && <div className="alert alert-danger">{error}</div>}
 
         <div className="row g-4">
@@ -248,37 +266,64 @@ const AdminMenu = () => {
                         required
                       >
                         <option value="Starters">Starters</option>
-
                         <option value="Main Course">Main Course</option>
-
                         <option value="Desserts">Desserts</option>
-
                         <option value="Drinks">Drinks</option>
                       </select>
                     </div>
                   </div>
 
-                  {/* Image */}
+                  {/* Media Upload */}
                   <div className="mb-3 mt-3">
-                    <label htmlFor="image" className="form-label">
-                      Image URL
+                    <label htmlFor="media" className="form-label">
+                      Menu Image or Video
                     </label>
 
                     <input
-                      type="text"
-                      id="image"
-                      name="image"
+                      type="file"
+                      id="media"
+                      name="media"
                       className="form-control"
-                      value={formData.image}
-                      onChange={handleChange}
-                      required
+                      accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+                      onChange={handleMediaChange}
+                      required={editingId === null}
                     />
+
+                    {editingId !== null && (
+                      <small className="text-muted">
+                        Leave empty to keep the existing media.
+                      </small>
+                    )}
                   </div>
+
+                  {/* Existing Media Preview */}
+                  {currentMediaUrl && (
+                    <div className="mb-3">
+                      <p className="form-label">Current Media</p>
+
+                      {menuItems.find((item) => item.id === editingId)
+                        ?.mediaType === "VIDEO" ? (
+                        <video
+                          src={currentMediaUrl}
+                          controls
+                          className="img-fluid rounded"
+                          style={{ maxHeight: "200px" }}
+                        />
+                      ) : (
+                        <img
+                          src={currentMediaUrl}
+                          alt="Current menu item"
+                          className="img-fluid rounded"
+                          style={{ maxHeight: "200px" }}
+                        />
+                      )}
+                    </div>
+                  )}
 
                   {/* Alt Text */}
                   <div className="mb-4">
                     <label htmlFor="alt" className="form-label">
-                      Image Alt Text
+                      Media Alt Text
                     </label>
 
                     <input
@@ -289,6 +334,63 @@ const AdminMenu = () => {
                       value={formData.alt}
                       onChange={handleChange}
                       required
+                    />
+                  </div>
+
+                  {/* Availability */}
+                  <div className="form-check mb-3">
+                    <input
+                      type="checkbox"
+                      id="isAvailable"
+                      className="form-check-input"
+                      checked={formData.isAvailable}
+                      onChange={(event) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          isAvailable: event.target.checked,
+                        }))
+                      }
+                    />
+
+                    <label htmlFor="isAvailable" className="form-check-label">
+                      Available
+                    </label>
+                  </div>
+
+                  {/* Featured */}
+                  <div className="form-check mb-3">
+                    <input
+                      type="checkbox"
+                      id="isFeatured"
+                      className="form-check-input"
+                      checked={formData.isFeatured}
+                      onChange={(event) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          isFeatured: event.target.checked,
+                        }))
+                      }
+                    />
+
+                    <label htmlFor="isFeatured" className="form-check-label">
+                      Featured menu item
+                    </label>
+                  </div>
+
+                  {/* Sort Order */}
+                  <div className="mb-4">
+                    <label htmlFor="sortOrder" className="form-label">
+                      Sort Order
+                    </label>
+
+                    <input
+                      type="number"
+                      id="sortOrder"
+                      name="sortOrder"
+                      className="form-control"
+                      value={formData.sortOrder}
+                      onChange={handleChange}
+                      min="0"
                     />
                   </div>
 
